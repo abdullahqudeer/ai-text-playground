@@ -8,14 +8,13 @@ const MODEL = process.env.DEEPSEEK_MODEL || "text-davinci-1";
  * @param {Object} options
  * @param {string} options.input - Current user input (mandatory)
  * @param {number} options.temperature - Optional, default 1
- * @param {Array} options.history - Optional, previous messages [{role, content}]
- * @returns {Object} - { reply, history }
+ * @returns {Object} - { reply }
  */
-export async function generateText({ input, temperature = 1, history = [] }) {
+export async function generateText({ input, temperature = 1 }) {
   if (!DEEPSEEK_API_KEY) throw new Error("DEEPSEEK_API_KEY not set in .env");
 
   // Build messages array including previous user/assistant history
-  const messages = [...history, { role: "user", content: input }];
+  const messages = [{ role: "user", content: input }];
 
   const response = await fetch(`https://api.deepseek.ai/v1/chat/completions`, {
     method: "POST",
@@ -27,7 +26,7 @@ export async function generateText({ input, temperature = 1, history = [] }) {
       model: MODEL,
       messages,
       temperature,
-      max_tokens: 500
+      max_tokens: 500,
     }),
   });
 
@@ -37,11 +36,11 @@ export async function generateText({ input, temperature = 1, history = [] }) {
   }
 
   const data = await response.json();
-  const aiReply = data.choices?.[0]?.message?.content || data.text || data.output || "";
+  const aiReply =
+    data.choices?.[0]?.message?.content || data.text || data.output || "";
 
   // Return reply and updated history including this turn
   return {
     reply: aiReply,
-    history: [...messages, { role: "assistant", content: aiReply }],
   };
 }

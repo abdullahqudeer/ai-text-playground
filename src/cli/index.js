@@ -18,7 +18,9 @@ if (Number.isNaN(temperature) || temperature < 0 || temperature > 2) {
   process.exit(1);
 }
 
-console.log(`AI CLI Playground - Provider: ${provider}, Temperature: ${temperature}`);
+console.log(
+  `AI CLI Playground - Provider: ${provider}, Temperature: ${temperature}`,
+);
 console.log("Type 'exit' to quit\n");
 
 // Setup readline interface for interactive session
@@ -27,8 +29,6 @@ const rl = readline.createInterface({
   output: process.stdout,
   prompt: "> ",
 });
-
-let chatHistory = [];
 
 rl.prompt();
 
@@ -47,9 +47,12 @@ rl.on("line", async (line) => {
   }
 
   try {
-    const { reply, history } = await generateText({ input, temperature, provider, history: chatHistory });
+    const { reply } = await generateText({
+      input,
+      temperature,
+      provider,
+    });
     console.log("\nAI:", reply, "\n");
-    chatHistory = history;
   } catch (err) {
     console.error("Error:", err.message);
   }

@@ -14,14 +14,12 @@ const SYSTEM_MSG =
  * @param {Object} options
  * @param {string} options.input - Current user input (mandatory)
  * @param {number} options.temperature - Optional, default 1
- * @param {Array} options.history - Optional, previous messages [{role, content}]
- * @returns {Object} - { reply, history }
+ * @returns {Object} - { reply }
  */
-export async function generateText({ input, temperature = 1, history = [] }) {
-  // Build messages array with system, previous history, and current user input
+export async function generateText({ input, temperature = 1 }) {
+  // Build messages array with system and current user input
   const messages = [
     { role: "system", content: SYSTEM_MSG },
-    ...history,
     { role: "user", content: input },
   ];
 
@@ -33,13 +31,8 @@ export async function generateText({ input, temperature = 1, history = [] }) {
 
   const aiReply = response.choices[0].message.content;
 
-  // Return reply and updated history including this turn
+  // Return reply
   return {
     reply: aiReply,
-    history: [
-      ...history,
-      { role: "user", content: input },
-      { role: "assistant", content: aiReply },
-    ],
   };
 }
