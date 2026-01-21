@@ -13,7 +13,7 @@ const MODEL = process.env.DEEPSEEK_MODEL || "text-davinci-1";
 export async function generateText({ input, temperature = 1 }) {
   if (!DEEPSEEK_API_KEY) throw new Error("DEEPSEEK_API_KEY not set in .env");
 
-  // Build messages array including previous user/assistant history
+  // Build messages array with current user input
   const messages = [{ role: "user", content: input }];
 
   const response = await fetch(`https://api.deepseek.ai/v1/chat/completions`, {
@@ -39,7 +39,7 @@ export async function generateText({ input, temperature = 1 }) {
   const aiReply =
     data.choices?.[0]?.message?.content || data.text || data.output || "";
 
-  // Return reply and updated history including this turn
+  // Return reply
   return {
     reply: aiReply,
   };
